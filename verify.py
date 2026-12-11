@@ -6,11 +6,6 @@ import subprocess
 
 root = Path(__file__).resolve().parent
 url = (root / "index.html").as_uri()
-prefix = os.environ.get("AGENT_BROWSER_SESSION") or subprocess.check_output(
-    ["agent-browser", "session", "id", "--scope", "worktree", "--prefix", "guildmas"],
-    text=True,
-    cwd=root,
-).strip()
 locations = (("Bakery", "bakery"), ("Lantern Lane", "lantern-lane"), ("Post Office", "post-office"))
 
 def run(*args, quiet=False):
@@ -26,7 +21,8 @@ def run(*args, quiet=False):
 
 def js(expression):
     packet = json.loads(run("--json", "eval", expression, quiet=True))
-    assert packet["success"], packet
+    if not packet["success"]:
+        raise AssertionError(packet)
     return packet["data"]["result"]
 
 def reset():
@@ -37,8 +33,10 @@ def active():
     return js("document.activeElement.getAttribute('href') || document.activeElement.id")
 
 def landing(id):
-    assert js("location.hash") == f"#{id}", id
-    assert active() == id, (id, active())
+    if not js("location.hash") == f"#{id}":
+        raise AssertionError(id)
+    if not active() == id:
+        raise AssertionError((id, active()))
     return run("wait", "--fn", f"""(() => {{
       const r = document.querySelector('#{id} h3').getBoundingClientRect();
       return r.top >= 0 && r.bottom <= innerHeight;
@@ -86,24 +84,28 @@ def check_hero_contrast(mode, width, height):
         pixels = subprocess.check_output([
             "convert", str(backdrop), "-alpha", "off", "-colorspace", "sRGB", "-depth", "8", "rgb:-"
         ])
-        assert len(pixels) == pixels_w * pixels_h * 3
+        if not len(pixels) == pixels_w * pixels_h * 3:
+            raise AssertionError
         sx, sy = pixels_w / width, pixels_h / height
         for box in boxes:
             fg = luminance(box["color"])
             minimum = math.inf
             for left, top, right, bottom in box["rects"]:
-                assert 0 <= left < right <= width and 0 <= top < bottom <= height
+                if not (0 <= left < right <= width and 0 <= top < bottom <= height):
+                    raise AssertionError
                 for y in range(math.floor(top * sy), math.ceil(bottom * sy)):
                     for x in range(math.floor(left * sx), math.ceil(right * sx)):
                         index = 3 * (y * pixels_w + x)
                         bg = luminance(pixels[index:index+3])
                         minimum = min(minimum, (max(fg, bg) + 0.05) / (min(fg, bg) + 0.05))
-            assert math.isfinite(minimum) and minimum >= 4.5, (box["selector"], minimum)
+            if not (math.isfinite(minimum) and minimum >= 4.5):
+                raise AssertionError((box["selector"], minimum))
             print(f"PASS {mode}: contrast for {box['selector']} ≥ {math.floor(minimum*100)/100:.2f}:1 over rendered text bounds", flush=True)
     finally:
         js("[...document.querySelectorAll('.hero .eyebrow, .hero h1, .hero .lede')].map(el=>el.style.removeProperty('visibility'))")
 
-for mode in ("desktop", "mobile"):
+def verify(mode, prefix):
+    global session
     session = prefix + "-gingerbread-" + mode
     try:
         reset()
@@ -114,38 +116,51 @@ for mode in ("desktop", "mobile"):
         reset()
         state = shape()
         print(f"[{mode}] {json.dumps(state)}", flush=True)
-        assert state["headings"] == [name for name, _ in locations]
-        assert state["renderedCards"] and state["stylesheets"] == 1 and state["scripts"] == 0
-        assert state["width"] == state["scrollWidth"]
-        assert "Chrome/" in state["ua"] or "Chromium/" in state["ua"] or (mode == "mobile" and state["touch"] > 0)
-        assert state["columns"] == (3 if mode == "desktop" else 1)
+        if not state["headings"] == [name for name, _ in locations]:
+            raise AssertionError
+        if not (state["renderedCards"] and state["stylesheets"] == 1 and state["scripts"] == 0):
+            raise AssertionError
+        if not state["width"] == state["scrollWidth"]:
+            raise AssertionError
+        if not ("Chrome/" in state["ua"] or "Chromium/" in state["ua"] or (mode == "mobile" and state["touch"] > 0)):
+            raise AssertionError
+        if not state["columns"] == (3 if mode == "desktop" else 1):
+            raise AssertionError
         if mode == "mobile":
-            assert "Pixel 9" in state["ua"] and state["width"] <= 430
+            if not ("Pixel 9" in state["ua"] and state["width"] <= 430):
+                raise AssertionError
         run("screenshot", "--full", str(root / f"{mode}.png"))
         check_hero_contrast(mode, state["width"], state["height"])
         print(run("snapshot", quiet=True), flush=True)
 
         press("Tab")
-        assert active() == "#main-content"
+        if not active() == "#main-content":
+            raise AssertionError
         focus = js("""(() => {
           const e = document.activeElement, r = e.getBoundingClientRect(), s = getComputedStyle(e);
           return {visible: r.top>=0 && r.left>=0 && r.bottom<=innerHeight, outlined: s.outlineStyle!=='none' && parseFloat(s.outlineWidth)>0};
         })()""")
-        assert focus["visible"] and focus["outlined"], focus
+        if not (focus["visible"] and focus["outlined"]):
+            raise AssertionError(focus)
         press("Enter")
-        assert js("location.hash") == "#main-content" and active() == "main-content"
+        if not (js("location.hash") == "#main-content" and active() == "main-content"):
+            raise AssertionError
         print(f"PASS {mode}: Tab reveals visible skip link; Enter focuses main", flush=True)
 
         for count, (name, id) in enumerate(locations, start=2):
             reset()
             press("Tab", count)
-            assert active() == f"#{id}", (name, active())
+            if not active() == f"#{id}":
+                raise AssertionError((name, active()))
             if count == 3:
                 press("Shift+Tab")
-                assert active() == "#bakery"
+                if not active() == "#bakery":
+                    raise AssertionError
                 press("Tab")
-                assert active() == "#lantern-lane"
-            assert js("document.activeElement.matches(':focus-visible')")
+                if not active() == "#lantern-lane":
+                    raise AssertionError
+            if not js("document.activeElement.matches(':focus-visible')"):
+                raise AssertionError
             press("Enter")
             landing(id)
             print(f"PASS {mode}: keyboard activates {name}, focuses its card, and brings heading into view", flush=True)
@@ -159,14 +174,17 @@ for mode in ("desktop", "mobile"):
                 print(f"PASS mobile: pointer activates {name}", flush=True)
             run("set", "viewport", "320", "680", quiet=True)
             narrow = shape()
-            assert narrow["width"] == narrow["scrollWidth"] == 320 and narrow["columns"] == 1, narrow
+            if not (narrow["width"] == narrow["scrollWidth"] == 320 and narrow["columns"] == 1):
+                raise AssertionError(narrow)
             print("PASS mobile: 320 CSS pixels, one column and no horizontal overflow", flush=True)
 
         reset()
-        assert not js("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        if js("matchMedia('(prefers-reduced-motion: reduce)').matches"):
+            raise AssertionError
         standard_scroll = js("getComputedStyle(document.documentElement).scrollBehavior")
         run("set", "media", "light", "reduced-motion", quiet=True)
-        assert js("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        if not js("matchMedia('(prefers-reduced-motion: reduce)').matches"):
+            raise AssertionError
         motion = js("""({
           scroll: getComputedStyle(document.documentElement).scrollBehavior,
           animations: document.getAnimations().filter(a => {
@@ -174,9 +192,22 @@ for mode in ("desktop", "mobile"):
             return t && (t.duration > 1 || t.iterations > 1);
           }).length
         })""")
-        assert motion == {"scroll": "auto", "animations": 0}, motion
+        if not motion == {"scroll": "auto", "animations": 0}:
+            raise AssertionError(motion)
         print(f"PASS {mode}: reduced motion matches, scroll={standard_scroll} \u2192 auto; no active animations >1 ms or repeating", flush=True)
         run("errors", "--json")
         run("a11y", "--tags", "wcag2a,wcag2aa,wcag21a,wcag21aa")
     finally:
         run("close", quiet=True)
+
+def main():
+    prefix = os.environ.get("AGENT_BROWSER_SESSION") or subprocess.check_output(
+        ["agent-browser", "session", "id", "--scope", "worktree", "--prefix", "guildmas"],
+        text=True,
+        cwd=root,
+    ).strip()
+    for mode in ("desktop", "mobile"):
+        verify(mode, prefix)
+
+if __name__ == "__main__":
+    main()

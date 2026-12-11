@@ -1,0 +1,658 @@
+:root {
+  --paper: #f8f1e4;
+  --cream: #fffaf1;
+  --ink: #30251e;
+  --muted: #594b41;
+  --pine: #20382f;
+  --berry: #86382e;
+  --focus: #8f252e;
+  --line: #d9c9b3;
+  --display: Georgia, "Times New Roman", serif;
+  --gutter: clamp(1rem, 4vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.shell {
+  width: min(72rem, calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.75rem;
+  inset-inline-start: var(--gutter);
+  padding: 0.5rem 0.875rem;
+  transform: translateY(calc(-100% - 1rem));
+  background: var(--cream);
+  border-radius: 0.375rem;
+  color: var(--pine);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+#main-content:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-color: #ffda98;
+  outline-offset: -4px;
+}
+
+.site-header {
+  background: var(--cream);
+  border-block-end: 1px solid var(--line);
+}
+
+.header-inner,
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.header-inner {
+  padding-block: 0.6875rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-block: 0.375rem;
+  color: var(--pine);
+  font: bold 1.2rem/1.15 var(--display);
+  text-decoration: none;
+}
+
+.wordmark::before,
+.hero .eyebrow::before {
+  content: "";
+  flex: none;
+  inline-size: 0.85rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0, 59% 36%, 86% 14%, 64% 41%, 100% 50%, 64% 59%, 86% 86%, 59% 64%, 50% 100%, 41% 64%, 14% 86%, 36% 59%, 0 50%, 36% 41%, 14% 14%, 41% 36%);
+}
+
+.wordmark::before {
+  color: var(--berry);
+  inline-size: 1.125rem;
+}
+
+.location-nav,
+.location-nav :is(ul, ol) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.25rem;
+  align-items: center;
+}
+
+.location-nav :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.location-nav a {
+  display: block;
+  padding: 0.625rem clamp(0.375rem, 1.1vw, 0.875rem);
+  border-radius: 0.375rem;
+  color: var(--pine);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.location-nav a:hover {
+  color: var(--berry);
+  background: #f4e9db;
+  text-decoration: underline;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 89% 36%, #3e6350 0, transparent 53%),
+    linear-gradient(120deg, #192f27, #29473a);
+  color: var(--cream);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 6.75rem;
+  opacity: 0.32;
+  background:
+    radial-gradient(circle at 11px 23px, #e4ead8 0 1px, transparent 1.6px) 4px 0 / 89px 71px,
+    radial-gradient(circle at 59px 35px, #e4ead8 0 1.3px, transparent 1.9px) 0 12px / 141px 97px;
+  mask-image: linear-gradient(90deg, transparent 12%, black 74%);
+}
+
+.hero::after {
+  content: "";
+  display: block;
+  height: 0.375rem;
+  background: repeating-linear-gradient(118deg, #963f34 0 10px, #e6cfa9 10px 20px, #527260 20px 30px, #e6cfa9 30px 40px);
+}
+
+.hero-inner {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(2.75rem, 6vw, 5.5rem) 7rem;
+}
+
+.hero-inner::before,
+.hero-inner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-inner::before {
+  inset-inline-end: 12%;
+  inset-block-end: 3.6rem;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe1a9, #e6ac67);
+  box-shadow: 0 0 0 0.2rem #ffd99a22, 0 0 0.8rem 0.15rem #ffd99a26;
+  clip-path: inset(-1rem);
+}
+
+.hero-inner::after {
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  width: min(17rem, 80%);
+  height: 5.9rem;
+  background: linear-gradient(180deg, #b2c9af, #739983 49%, #4a705d);
+  clip-path: polygon(0 100%, 17% 89%, 23% 89%, 23% 77%, 15% 77%, 20% 63%, 17% 63%, 25% 39%, 33% 63%, 30% 63%, 35% 77%, 27% 77%, 27% 88%, 42% 83%, 42% 68%, 30% 68%, 37% 50%, 33% 50%, 39% 32%, 36% 32%, 44% 4%, 52% 32%, 49% 32%, 55% 50%, 51% 50%, 58% 68%, 46% 68%, 46% 83%, 64% 83%, 64% 71%, 57% 71%, 62% 58%, 59% 58%, 66% 35%, 73% 58%, 70% 58%, 75% 71%, 68% 71%, 68% 83%, 81% 89%, 81% 75%, 71% 75%, 77% 60%, 74% 60%, 79% 46%, 76% 46%, 83% 24%, 90% 46%, 87% 46%, 92% 60%, 89% 60%, 95% 75%, 85% 75%, 85% 90%, 100% 100%);
+}
+
+.eyebrow {
+  color: var(--berry);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.hero .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #f9d49b;
+}
+
+.hero h1 {
+  max-width: 13ch;
+  margin-block: 0.75rem 1rem;
+  font-size: clamp(2.6rem, 1.44rem + 5.4vw, 5.6rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.lede {
+  max-width: 43ch;
+  color: #f4e8d4;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.locations {
+  padding-block: clamp(2.125rem, 4vw, 3.875rem) clamp(2.75rem, 6vw, 5.25rem);
+}
+
+.section-intro {
+  margin-block-end: clamp(1.25rem, 2.5vw, 1.875rem);
+}
+
+.section-intro h2 {
+  margin-block-start: 0.3rem;
+  color: var(--pine);
+  font-size: clamp(2rem, 1.25rem + 2vw, 3.125rem);
+  letter-spacing: -0.045em;
+}
+
+.section-intro p:not(.eyebrow) {
+  margin-block-start: 0.5rem;
+  color: var(--muted);
+}
+
+.location-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.location-card {
+  --card-accent: var(--berry);
+  padding: 0.5rem;
+  scroll-margin-block-start: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--cream);
+  box-shadow: 0 0.2rem 0 #e3d3bc;
+  overflow-wrap: anywhere;
+}
+
+.location-card:target,
+.location-card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.lantern {
+  --card-accent: #514468;
+}
+
+.post {
+  --card-accent: #2f5b46;
+}
+
+.card-copy {
+  padding: 1rem clamp(0.625rem, 2vw, 1.25rem) 1.25rem;
+}
+
+.card-copy .eyebrow {
+  color: var(--card-accent);
+}
+
+.card-copy h3 {
+  margin-block: 0.3rem 0.5rem;
+  font-size: clamp(1.625rem, 1.22rem + 1.25vw, 2.125rem);
+  letter-spacing: -0.04em;
+  text-wrap: wrap;
+}
+
+.card-copy p:not(.eyebrow) {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.site-footer {
+  background: #eee2ce;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.footer-inner {
+  padding-block: 1.25rem;
+  border-block-start: 1px dashed #a99178;
+}
+
+.scene {
+  --snow: #fffcf1;
+  --sky: #e59b83;
+  --horizon: #f5c5a5;
+  --hill: #f3bca3;
+  --hill-shade: #f2d0c2;
+  --sky-disc: #ffdfad;
+  --flakes:
+    radial-gradient(circle at 7px 17px, #fff8e6c9 0 1.1px, transparent 1.8px) 0 2px / 41px 43px,
+    radial-gradient(circle at 15px 5px, #fff8e6b3 0 1.3px, transparent 2px) 4px 9px / 61px 47px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.35rem;
+  background:
+    var(--flakes),
+    radial-gradient(ellipse 52% 36% at 3% 80%, var(--hill) 99%, transparent),
+    radial-gradient(ellipse 59% 43% at 99% 85%, var(--hill) 99%, transparent),
+    linear-gradient(var(--sky), var(--horizon) 78%);
+  box-shadow: inset 0 0 0 1px #30251e21;
+}
+
+.scene::before,
+.scene::after,
+.scene span,
+.scene span::before,
+.scene span::after {
+  position: absolute;
+}
+
+.scene::before,
+.scene::after,
+.scene span::before,
+.scene span::after {
+  content: "";
+}
+
+.scene::before {
+  top: 11%;
+  right: 13%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sky-disc);
+  box-shadow: 0 0 0 0.3rem #ffedbf29;
+}
+
+.scene::after {
+  inset: 73% -5% -19%;
+  z-index: 0;
+  border-radius: 51% 48% 0 0 / 28% 32% 0 0;
+  background: linear-gradient(var(--snow) 39%, var(--hill-shade));
+}
+
+.scene-building,
+.scene-detail {
+  z-index: 2;
+}
+
+.scene-accent {
+  z-index: 1;
+}
+
+.bakery .scene-building {
+  inset: 44% 30% 18%;
+  border-radius: 0.15rem 0.15rem 0.25rem 0.25rem;
+  background:
+    repeating-linear-gradient(0deg, #6c36263b 0 1px, transparent 1px 10px),
+    linear-gradient(90deg, #9a4d36, #bc7453 16% 84%, #9a4d36);
+  box-shadow: 0 0.35rem 0 #92534730;
+}
+
+.bakery .scene-building::before {
+  z-index: 1;
+  inset: -66% -18% 93%;
+  background:
+    radial-gradient(ellipse at 50% 15%, var(--snow) 55%, transparent 62%) 0 100% / 12% 17% repeat-x,
+    repeating-linear-gradient(0deg, #a94d3b 0 18%, #8c382e 18% 22%),
+    #8c382e;
+  clip-path: polygon(49% 0, 100% 89%, 98% 100%, 2% 100%, 0 90%);
+}
+
+.bakery .scene-building::after {
+  inset: -52% 7% 88% 80%;
+  border-radius: 0.125rem;
+  background:
+    linear-gradient(var(--snow) 0 19%, transparent 19%),
+    repeating-linear-gradient(#884636 0 32%, #b8604a 32% 38%);
+}
+
+.bakery .scene-detail {
+  z-index: 3;
+  inset: 55% 34% 18% 34%;
+  background:
+    radial-gradient(circle at 74% 69%, #ffdb86 0 3%, transparent 4%),
+    linear-gradient(90deg, transparent 0 17%, #8c332c 17% 71%, transparent 71%) 100% 100% / 42% 100% no-repeat,
+    linear-gradient(90deg, transparent 46%, #914635 46% 54%, transparent 54%) 2% 30% / 41% 51% no-repeat,
+    linear-gradient(0deg, #f0a150 44%, #a55138 44% 53%, #ffde92 53%) 2% 30% / 41% 51% no-repeat;
+}
+
+.bakery .scene-detail::before {
+  inset: -19% -12% 85%;
+  border-radius: 0.15rem 0.15rem 0.45rem 0.45rem;
+  background:
+    linear-gradient(0deg, #81352145, transparent 45%),
+    repeating-linear-gradient(108deg, #fff0d8 0 10%, #ae4540 10% 20%);
+  box-shadow: 0 0.17rem 0 #79372677;
+}
+
+.bakery .scene-accent {
+  inset: 43% auto 17% 6%;
+  width: 20%;
+}
+
+.bakery .scene-accent::before,
+.bakery .scene-accent::after,
+.post .scene-accent::after {
+  inset: 0;
+  background: linear-gradient(145deg, #f0efcb, #5c8270 33%, #355c4a 84%);
+  clip-path: polygon(50% 0, 80% 40%, 68% 40%, 91% 67%, 78% 67%, 100% 89%, 58% 89%, 58% 100%, 42% 100%, 42% 89%, 0 89%, 22% 67%, 9% 67%, 32% 40%, 20% 40%);
+}
+
+.bakery .scene-accent::after {
+  transform: translate(345%, 12%) scale(0.72);
+}
+
+.lantern .scene {
+  --sky: #3f3a60;
+  --horizon: #726589;
+  --hill: #6e668b;
+  --snow: #dfdcee;
+  --hill-shade: #bbb2cd;
+  --sky-disc: #f9dfae;
+}
+
+.lantern .scene::before {
+  inset-inline-end: 19%;
+  width: 11%;
+}
+
+.lantern .scene::after {
+  background:
+    radial-gradient(ellipse at 50% 110%, #e7d9ca 0 24%, transparent 25%),
+    linear-gradient(var(--snow) 9%, var(--hill-shade));
+}
+
+/* The three lanterns share a silhouette; their scale sets the depth of the lane. */
+.lantern .scene :is(.scene-building, .scene-detail, .scene-accent) {
+  width: 2%;
+  background: linear-gradient(90deg, #2d263f, #60464c 46%, #352c49);
+}
+
+.lantern .scene-building {
+  left: 23%;
+  bottom: 16%;
+  height: 49%;
+}
+
+.lantern .scene-detail {
+  left: 48%;
+  bottom: 21%;
+  height: 40%;
+  transform: scale(0.81);
+  transform-origin: bottom;
+}
+
+.lantern .scene-accent {
+  left: 69%;
+  bottom: 26%;
+  height: 37%;
+  transform: scale(0.68);
+  transform-origin: bottom;
+}
+
+.lantern .scene span::before {
+  inset: 87% -62% -2%;
+  border-radius: 25% 25% 0 0;
+  background: linear-gradient(90deg, #342b48, #695164 54%, #342b48);
+}
+
+.lantern .scene span::after {
+  inset: -4% auto auto 50%;
+  width: 470%;
+  aspect-ratio: 0.83;
+  transform: translate(-50%, -43%);
+  border: 0.2rem solid #3c2f43;
+  border-block-width: 0.3rem;
+  border-radius: 35% 35% 20% 20%;
+  background:
+    linear-gradient(90deg, transparent 43%, #916044 43% 57%, transparent 57%),
+    radial-gradient(ellipse, #fff8bf, #f4b36a);
+  box-shadow: 0 0 0.85rem 0.14rem #ffcb865e, 0 0 1.6rem 0.2rem #ffb56f48;
+}
+
+.post .scene {
+  --sky: #8fb6a6;
+  --horizon: #c4d7be;
+  --hill: #9db6a6;
+  --hill-shade: #cad9c7;
+  --sky-disc: #f7e0ae;
+}
+
+.post .scene-building {
+  inset: 44% 33% 18% 24%;
+  border-radius: 0.25rem;
+  background:
+    repeating-linear-gradient(0deg, #466a5a33 0 1px, transparent 1px 8px),
+    linear-gradient(90deg, #80a593, #c6d6be 18% 91%, #9bb7a4);
+  box-shadow: 0 0.35rem 0 #41665032;
+}
+
+.post .scene-building::before {
+  inset: -53% -12% 93%;
+  background:
+    linear-gradient(0deg, #254c41 0 24%, transparent 24%),
+    linear-gradient(167deg, var(--snow) 0 25%, #6c9b89 25% 27%, #3d6959 27%);
+  clip-path: polygon(0 85%, 13% 19%, 37% 19%, 41% 0, 59% 0, 63% 19%, 87% 19%, 100% 85%, 100% 100%, 0 100%);
+}
+
+.post .scene-building::after {
+  inset: 0 41% auto;
+  aspect-ratio: 1;
+  transform: translateY(-72%);
+  border: 2px solid #365e50;
+  border-radius: 50%;
+  background: #f7d491;
+}
+
+.post .scene-detail {
+  z-index: 3;
+  inset: 47% 38% 18% 29%;
+  background:
+    linear-gradient(0deg, #f4bc63 43%, #537567 43% 55%, #ffdfa3 55%) 0 44% / 23% 34% no-repeat,
+    linear-gradient(0deg, #f4bc63 43%, #537567 43% 55%, #ffdfa3 55%) 100% 44% / 23% 34% no-repeat,
+    linear-gradient(#355d4e, #254c3f) 50% 100% / 33% 75% no-repeat;
+}
+
+.post .scene-detail::before {
+  inset: 19% 25% auto;
+  height: 12%;
+  border-radius: 0.1rem 0.1rem 0.3rem 0.3rem;
+  background: repeating-linear-gradient(115deg, #943f3c 0 11%, #f5ddbb 11% 22%);
+}
+
+.post .scene-detail::after {
+  inset: 52% 40% auto;
+  height: 18%;
+  border-radius: 0.1rem;
+  background:
+    linear-gradient(147deg, transparent 49%, #a55f46 50% 55%, transparent 56%) right top / 51% 65% no-repeat,
+    linear-gradient(213deg, transparent 49%, #a55f46 50% 55%, transparent 56%) left top / 51% 65% no-repeat,
+    #ffdfa3;
+}
+
+.post .scene-accent {
+  inset: 62% 14% 13% auto;
+  width: 8%;
+  background: repeating-linear-gradient(130deg, #a0443d 0 15%, #f3d9b8 15% 29%) 50% 100% / 32% 77% no-repeat;
+}
+
+.post .scene-accent::before {
+  inset: 0 -21% 55%;
+  border-radius: 52% 52% 0.15rem 0.15rem;
+  background:
+    linear-gradient(#512d31, #512d31) 50% 53% / 53% 12% no-repeat,
+    linear-gradient(#ae5b51, #853d3a);
+  border-block-start: 0.19rem solid var(--snow);
+}
+
+.post .scene-accent::after {
+  inset: -83% 0 17%;
+  z-index: -1;
+  transform: translateX(-880%) scaleX(2);
+}
+
+@media (min-width: 45rem) {
+  .hero::before {
+    inset: 0 0 0 72%;
+    height: auto;
+    mask-image: linear-gradient(90deg, transparent, black 72%);
+  }
+
+  .hero-inner {
+    padding-block: clamp(2.85rem, 4.9vw, 4.5rem);
+  }
+
+  .hero h1 {
+    max-width: 8.65em;
+    font-size: clamp(2.6rem, 1.55rem + 4.7vw, 4.9rem);
+  }
+
+  .hero-inner::before {
+    inset-inline-end: 10%;
+    inset-block-end: 48%;
+    width: clamp(3rem, 7.5vw, 6.5rem);
+    box-shadow: 0 0 0 0.25rem #ffd99a22, 0 0 2.5rem 0.45rem #ffd99a26;
+    clip-path: none;
+  }
+
+  .hero-inner::after {
+    width: 41%;
+    height: clamp(8rem, 19vw, 15.5rem);
+  }
+}
+
+@media (max-width: 51.999rem) {
+  .locations {
+    max-width: 33rem;
+  }
+}
+
+@media (min-width: 52rem) {
+  .location-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .location-nav a {
+    transition: background-color 130ms ease, color 130ms ease;
+  }
+}
